@@ -1,27 +1,27 @@
-# Setup Instructions
+# Instruções de Configuração
 
-## 1. Get Supabase Credentials
+## 1. Obter Credenciais do Supabase
 
-1. Go to [Supabase Dashboard](https://app.supabase.com)
-2. Create a new project or select an existing one
-3. Go to **Settings** → **API**
-4. Copy your **Project URL** and **anon public** key
+1. Acesse o [Dashboard do Supabase](https://app.supabase.com)
+2. Crie um novo projeto ou selecione um existente
+3. Vá para **Configurações** → **API**
+4. Copie sua **URL do Projeto** e **chave anon pública**
 
-## 2. Configure Environment Variables
+## 2. Configurar Variáveis de Ambiente
 
-1. Open the `.env` file in the root of your project
-2. Replace the placeholder values with your actual Supabase credentials:
+1. Abra o arquivo `.env` na raiz do seu projeto
+2. Substitua os valores de placeholder por suas credenciais reais do Supabase:
    ```
-   VITE_SUPABASE_URL=https://your-project-id.supabase.co
+   VITE_SUPABASE_URL=https://seu-id-projeto.supabase.co
    VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
    ```
 
-## 3. Create Database Table
+## 3. Criar Tabela do Banco de Dados
 
-In your Supabase dashboard, run this SQL in the SQL Editor:
+No dashboard do Supabase, execute este SQL no Editor SQL:
 
 ```sql
--- Create tasks table
+-- Criar tabela de tarefas
 create table public.tasks (
   id uuid default uuid_generate_v4() primary key,
   title text not null,
@@ -31,14 +31,14 @@ create table public.tasks (
   updated_at timestamptz default now()
 );
 
--- Enable RLS (Row Level Security)
+-- Habilitar RLS (Row Level Security)
 alter table public.tasks enable row level security;
 
--- Create public access policy (for demo purposes)
-create policy "Public access to tasks" on public.tasks
+-- Criar política de acesso público (para fins de demonstração)
+create policy "Acesso público às tarefas" on public.tasks
   for all using (true);
 
--- Add updated_at trigger
+-- Adicionar trigger de updated_at
 create function public.handle_updated_at()
 returns trigger as $$
 begin
@@ -53,6 +53,6 @@ create trigger public_tasks_updated_at
   execute procedure public.handle_updated_at();
 ```
 
-## 4. Test the Connection
+## 4. Testar a Conexão
 
-Start the development server and test the task management functionality.
+Inicie o servidor de desenvolvimento e teste a funcionalidade de gerenciamento de tarefas.

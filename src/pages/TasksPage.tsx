@@ -14,14 +14,14 @@ const TasksPage = () => {
   const [newTaskTitle, setNewTaskTitle] = useState('')
   const [filter, setFilter] = useState<'all' | 'pending' | 'in_progress' | 'completed'>('all')
 
-  // Load tasks
+  // Carregar tarefas
   const loadTasks = async () => {
     try {
       setLoading(true)
       const tasksData = await taskService.getTasks()
       setTasks(tasksData)
     } catch (error) {
-      showError('Failed to load tasks')
+      showError('Falha ao carregar tarefas')
     } finally {
       setLoading(false)
     }
@@ -31,7 +31,7 @@ const TasksPage = () => {
     loadTasks()
   }, [])
 
-  // Create new task
+  // Criar nova tarefa
   const handleCreateTask = async () => {
     if (!newTaskTitle.trim()) return
 
@@ -41,14 +41,14 @@ const TasksPage = () => {
         status: 'pending'
       })
       setNewTaskTitle('')
-      showSuccess('Task created successfully')
+      showSuccess('Tarefa criada com sucesso')
       loadTasks()
     } catch (error) {
-      showError('Failed to create task')
+      showError('Falha ao criar tarefa')
     }
   }
 
-  // Update task status
+  // Atualizar status da tarefa
   const handleUpdateStatus = async (taskId: string, newStatus: Task['status']) => {
     try {
       const now = new Date().toISOString()
@@ -62,25 +62,25 @@ const TasksPage = () => {
         })
       }
       
-      showSuccess('Task updated successfully')
+      showSuccess('Tarefa atualizada com sucesso')
       loadTasks()
     } catch (error) {
-      showError('Failed to update task')
+      showError('Falha ao atualizar tarefa')
     }
   }
 
-  // Delete task
+  // Deletar tarefa
   const handleDeleteTask = async (taskId: string) => {
     try {
       await taskService.deleteTask(taskId)
-      showSuccess('Task deleted successfully')
+      showSuccess('Tarefa excluída com sucesso')
       loadTasks()
     } catch (error) {
-      showError('Failed to delete task')
+      showError('Falha ao excluir tarefa')
     }
   }
 
-  // Filter tasks
+  // Filtrar tarefas
   const filteredTasks = tasks.filter(task => {
     if (filter === 'all') return true
     return task.status === filter
@@ -104,24 +104,41 @@ const TasksPage = () => {
     }
   }
 
+  const getStatusText = (status: Task['status']) => {
+    switch (status) {
+      case 'pending': return 'Pendente'
+      case 'in_progress': return 'Em Andamento'
+      case 'completed': return 'Concluída'
+      default: return status
+    }
+  }
+
+  const getStatusButtonText = (status: Task['status']) => {
+    switch (status) {
+      case 'pending': return 'Iniciar'
+      case 'in_progress': return 'Concluir'
+      default: return ''
+    }
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 p-4">
       <div className="max-w-md mx-auto space-y-6">
-        {/* Header */}
+        {/* Cabeçalho */}
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Task Manager</h1>
-          <p className="text-gray-600">Manage your tasks efficiently</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Gerenciador de Tarefas</h1>
+          <p className="text-gray-600">Gerencie suas tarefas de forma eficiente</p>
         </div>
 
-        {/* Create Task Form */}
+        {/* Formulário de Nova Tarefa */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Add New Task</CardTitle>
+            <CardTitle className="text-lg">Adicionar Nova Tarefa</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex space-x-2">
               <Input
-                placeholder="Enter task title..."
+                placeholder="Digite o título da tarefa..."
                 value={newTaskTitle}
                 onChange={(e) => setNewTaskTitle(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && handleCreateTask()}
@@ -132,13 +149,13 @@ const TasksPage = () => {
                 disabled={!newTaskTitle.trim()}
                 className="px-6"
               >
-                Add
+                Adicionar
               </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* Filter Buttons */}
+        {/* Botões de Filtro */}
         <div className="flex space-x-2 overflow-x-auto pb-2">
           {(['all', 'pending', 'in_progress', 'completed'] as const).map((status) => (
             <Button
@@ -148,23 +165,23 @@ const TasksPage = () => {
               onClick={() => setFilter(status)}
               className="flex-shrink-0"
             >
-              {status === 'all' ? 'All' : status.replace('_', ' ')}
+              {status === 'all' ? 'Todas' : getStatusText(status)}
             </Button>
           ))}
         </div>
 
-        {/* Tasks List */}
+        {/* Lista de Tarefas */}
         {loading ? (
           <div className="text-center py-8">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
-            <p className="mt-2 text-gray-600">Loading tasks...</p>
+            <p className="mt-2 text-gray-600">Carregando tarefas...</p>
           </div>
         ) : (
           <div className="space-y-3">
             {filteredTasks.length === 0 ? (
               <Card>
                 <CardContent className="text-center py-8">
-                  <p className="text-gray-500">No tasks found</p>
+                  <p className="text-gray-500">Nenhuma tarefa encontrada</p>
                 </CardContent>
               </Card>
             ) : (
@@ -179,13 +196,13 @@ const TasksPage = () => {
                           className={`${getStatusColor(task.status)} flex items-center space-x-1`}
                         >
                           {getStatusIcon(task.status)}
-                          <span className="capitalize">{task.status.replace('_', ' ')}</span>
+                          <span>{getStatusText(task.status)}</span>
                         </Badge>
                         {task.completion_date && (
                           <div className="flex items-center space-x-1 text-sm text-gray-500">
                             <Calendar className="w-4 h-4" />
                             <span>
-                              {new Date(task.completion_date).toLocaleDateString()}
+                              {new Date(task.completion_date).toLocaleDateString('pt-BR')}
                             </span>
                           </div>
                         )}
@@ -200,7 +217,7 @@ const TasksPage = () => {
                             task.status === 'pending' ? 'in_progress' : 'completed'
                           )}
                         >
-                          {task.status === 'pending' ? 'Start' : 'Complete'}
+                          {getStatusButtonText(task.status)}
                         </Button>
                       )}
                       <Button

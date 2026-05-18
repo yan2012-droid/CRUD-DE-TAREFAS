@@ -1,19 +1,19 @@
 import { createClient } from '@supabase/supabase-js'
 
-// Get environment variables
+// Obter variáveis de ambiente
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 console.log('Supabase URL:', supabaseUrl)
-console.log('Supabase Anon Key:', supabaseAnonKey ? '***REDACTED***' : 'Not found')
+console.log('Supabase Anon Key:', supabaseAnonKey ? '***REDACTED***' : 'Não encontrado')
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Supabase URL and anon key must be provided in environment variables. Please check your .env file.')
+  throw new Error('A URL e a chave anon do Supabase devem ser fornecidas nas variáveis de ambiente. Verifique seu arquivo .env.')
 }
 
-// Validate URL format
+// Validar formato da URL
 if (!supabaseUrl.match(/^https?:\/\/.+/)) {
-  throw new Error(`Invalid Supabase URL format: ${supabaseUrl}. Must be a valid HTTP or HTTPS URL.`)
+  throw new Error(`Formato de URL do Supabase inválido: ${supabaseUrl}. Deve ser uma URL HTTP ou HTTPS válida.`)
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
